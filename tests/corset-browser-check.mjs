@@ -16,13 +16,13 @@ try{
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Product overflow '+width);
   await expect(page.getByRole('button',{name:'XS — confirm sizing',exact:true})).toBeDisabled();
   await page.getByRole('button',{name:'Size & measurements'}).click();await expect(page.getByRole('dialog')).toContainText('34.0');await expect(page.getByRole('dialog')).toContainText('28.0');await page.getByRole('button',{name:'Close',exact:true}).click();
-  await page.evaluate(()=>{document.activeElement?.blur();scrollTo({top:0,behavior:'instant'});});await page.waitForTimeout(150);if([390,1440].includes(width))await page.screenshot({path:`artifacts/wearnextchapter-product-${width}.png`,fullPage:true});
+  await page.evaluate(()=>{document.activeElement?.blur();scrollTo({top:0,behavior:'instant'});});await page.waitForTimeout(150);if([390,1440].includes(width)){await page.screenshot({path:`artifacts/wearnextchapter-product-${width}.png`,fullPage:true});if(width===390)await page.screenshot({path:'artifacts/wearnextchapter-product-mobile-first-screen.png'});}
   console.log('Responsive home, product and measurement guide:',width);
  }
  await page.setViewportSize({width:390,height:844});
- await page.getByRole('button',{name:'Add to Bag',exact:true}).click();await expect(page.getByRole('status')).toContainText('Please select your size');
+ await page.getByRole('button',{name:'Add to Bag',exact:true}).first().click();await expect(page.getByRole('status')).toContainText('Please select your size');
  await page.getByRole('button',{name:'M',exact:true}).click();await expect(page.getByRole('button',{name:'M',exact:true})).toHaveAttribute('aria-pressed','true');
- await page.getByRole('button',{name:'Add to Bag',exact:true}).click();await expect(page.getByRole('dialog')).toContainText('Emerald Grace Structured Strapless Corset Top');await expect(page.getByRole('dialog')).toContainText('Size M');await expect(page.getByRole('dialog')).toContainText('₹4,999');await page.screenshot({path:'artifacts/wearnextchapter-bag-mobile.png'});
+ await page.getByRole('button',{name:'Add to Bag',exact:true}).first().click();await expect(page.getByRole('dialog')).toContainText('Emerald Grace Structured Strapless Corset Top');await expect(page.getByRole('dialog')).toContainText('Size M');await expect(page.getByRole('dialog')).toContainText('₹4,999');await page.screenshot({path:'artifacts/wearnextchapter-bag-mobile.png'});
  await page.getByRole('button',{name:'Close',exact:true}).click();await page.goto(base+'/cart',{waitUntil:'networkidle'});await expect(page.locator('.cart-items')).toContainText('Size M');await expect(page.locator('.order-summary .total')).toContainText('₹4,999');
  await page.goto(base+'/checkout',{waitUntil:'networkidle'});await expect(page.getByLabel('Email address',{exact:true})).toBeVisible();await expect(page.locator('.order-summary')).toContainText('₹4,999');await expect(page.getByText('Cash on delivery',{exact:true})).toHaveCount(0);
  for(const path of ['/contact','/shipping','/returns','/faq','/about','/privacy','/terms','/account']){await page.goto(base+path,{waitUntil:'networkidle'});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Overflow '+path);}
