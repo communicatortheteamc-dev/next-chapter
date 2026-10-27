@@ -9,6 +9,8 @@ export type Ticket = {id:string; customerEmail:string; subject:string; message:s
 export type Coupon = { id:string; code:string; percent:number; minimum:number; limit:number; used:number; starts:string; ends:string; categories:string[]; };
 export type Collection = {id:string; name:string; rule:string; productIds:string[]};
 export type Review = {id:string; productId:string; name:string; rating:number; text:string; status:string};
-export type Settings = { announcement:string; freeShipping:number; shippingFee:number; returnDays:number; cod:boolean; codPostcodes:string[]; bannerTitle:string; bannerText:string; faqs:{q:string;a:string}[]; policies:Record<string,string>; };
+export type Settings = { launch?:LaunchDetails; announcement:string; freeShipping:number; shippingFee:number; returnDays:number; cod:boolean; codPostcodes:string[]; bannerTitle:string; bannerText:string; faqs:{q:string;a:string}[]; policies:Record<string,string>; };
 export type Audit = {id:string; actor:string; action:string; createdAt:string};
 export type State = { products:Product[]; orders:Order[]; customers:Customer[]; tickets:Ticket[]; coupons:Coupon[]; collections:Collection[]; reviews:Review[]; settings:Settings; audit:Audit[]; inventory:{id:string;variantId:string;delta:number;reason:string;createdAt:string}[]; webhookIds:string[]; subscribers:string[]; };
+
+export type LaunchDetails={shippingIncludedInDisplay?:boolean;measurementType?:'body'|'garment';enabled:boolean;included:string;composition:string;care:string;dispatch:string;delivery:string;supportEmail:string;whatsapp:string;measurements:{size:string;bust:number;waist:number;length:number}[];shippingConfirmed:boolean;policiesConfirmed:boolean};

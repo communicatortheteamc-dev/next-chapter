@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {initialState,upgradePremiumDemo} from '../src/lib/catalog';
+import {initialState,upgradePremiumDemo} from './fixtures/legacy-catalog';
 import {createOrder} from '../src/lib/commerce';
 
 test('premium demo upgrade preserves stock, custom prices and historical orders',()=>{

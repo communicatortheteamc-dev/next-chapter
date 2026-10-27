@@ -1,10 +1,5 @@
-# Next chapter — modern wordmark
+# wearnextchapter
 
-The current identity uses a precise uppercase grotesk wordmark with deliberate letter spacing. It is paired with a restrained NC signature for the favicon and small brand placements. The previous book/page symbol has been retired.
+`client-logo.png` is the original Logo.PNG supplied by the brand on 27 October 2026. It is used without alteration in the header, footer, story page and favicon. The readable wearnextchapter wordmark beside it is rendered in code with a system serif font; no external font download is required.
 
-- `next-chapter-wordmark.svg`: primary charcoal wordmark.
-- `next-chapter-wordmark-light.svg`: light wordmark for dark backgrounds.
-- `next-chapter-monogram.svg`: compact NC signature.
-- `next-chapter-icon-v2.svg`: dark browser icon.
-
-All lettering is outlined SVG artwork, with no runtime font dependency. Wordmark proportions and tracking are set specifically for this identity, using Helvetica Neue outlines. No font files are shipped. Previous asset URLs resolve to the new artwork for compatibility.
+Earlier Next Chapter SVG files are retained for historic links. The active storefront uses the supplied client logo and the wearnextchapter identity.

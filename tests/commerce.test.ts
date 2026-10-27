@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHmac,randomUUID} from 'node:crypto';
-import {initialState as catalogueState} from '../src/lib/catalog';
+import {initialState as catalogueState} from './fixtures/legacy-catalog';
 // Stable commercial fixtures are independent of merchandising updates.
 function initialState(){const state=catalogueState();state.products[0].price=89900;state.products[1].price=169900;return state;}
 import {quote,createOrder,validSignature,applyPayment,checkoutSchema} from '../src/lib/commerce';
