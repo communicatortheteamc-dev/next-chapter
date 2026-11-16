@@ -1,15 +1,32 @@
 'use client';
 import Link from 'next/link';
 import {ArrowUpRight,ArrowRight} from 'lucide-react';
-import {Photo} from './ui';
-import {corsetPath} from '@/lib/catalog';
-export function Home(){return <div className="boutique-home">
- <section className="launch-hero" aria-labelledby="launch-title">
-  <div className="launch-hero-copy"><span className="eyebrow">CHAPTER 01 / THE FIRST RELEASE</span><h1 id="launch-title">A new shape.<br/><em>A first chapter.</em></h1><p>Corsets, with a point of view.<br/>Meet our first piece in green Banarasi brocade, with a shaped neckline and structured fit.</p><Link className="btn" href={corsetPath}>Discover the Corset<ArrowUpRight size={17}/></Link><span className="hero-caption">EMERALD GRACE / ₹4,999 / XS–XXL</span></div>
-  <Link href={corsetPath} className="launch-hero-photo" aria-label="Discover the Green Corset"><Photo src="/images/corset/portrait-front.jpg" alt="Front view of the green floral corset, styled with white trousers" priority sizes="(max-width:700px) 100vw, 52vw"/><span className="photo-credit">EMERALD GRACE <span>01 — 01</span></span></Link>
+import {Photo,OutfitGrid} from './ui';
+import {OutfitHero} from './hero-carousel';
+import {useStore} from './store-provider';
+import {ReviewsSection} from './reviews';
+import {corsetPath,corsetImages,productPath} from '@/lib/catalog';
+const lookWords=['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const lookCount=(n:number)=>lookWords[n]||String(n);
+export function Home(){
+ const {products}=useStore();
+ const looks=products.filter(p=>!p.archived);
+ const count=lookCount(looks.length);
+ const second=looks.find(p=>p.id==='wnc-sunflower-01'),third=looks.find(p=>p.id==='wnc-maroon-01');
+ return <div className="boutique-home">
+ <OutfitHero products={looks}/>
+ <div className="launch-line"><span>Next Chapter</span><span>CHAPTER 01 — {looks.length} LOOKS</span><ArrowUpRight size={16}/></div>
+ <section className="outfit-list" id="looks" aria-labelledby="looks-title">
+  <div className="outfit-list-heading"><span className="eyebrow">THE CHAPTER 01 EDIT</span><h2 id="looks-title">{count} looks.<br/><em>One new chapter.</em></h2><p>From structured brocade to painted and block-printed florals. Choose a look to see every photograph, the details and sizing.</p></div>
+  <OutfitGrid products={looks}/>
+  <Link className="text-link" href="/shop">View the collection<ArrowRight size={16}/></Link>
  </section>
- <div className="launch-line"><span>wearnextchapter</span><span>WOMENSWEAR, BEGINNING WITH CORSETS.</span><ArrowUpRight size={16}/></div>
- <section className="corset-study" id="the-piece"><div className="study-photo"><Photo src="/images/corset/studio-back.jpg" alt="Side and back of the corset showing the green floral pattern and fitted shape" sizes="(max-width:700px) 88vw, 40vw"/><span>02 / A DIFFERENT PERSPECTIVE</span></div><div className="study-copy"><span className="eyebrow">MEET THE FIRST PIECE</span><h2>All in the<br/><em>shape & detail.</em></h2><p>A shaped neckline. A pointed hem. Green Banarasi brocade, with a metallic floral finish.</p><p>Structured with boning and minimal stretch, with a side lace tie-up and centre-back zipper closure. Explore the piece from every angle.</p><Link className="text-link" href={corsetPath}>A closer look<ArrowRight size={17}/></Link><div className="included-note"><span>THE PIECE, EXPLAINED</span><p>The corset is the piece. Trousers and jewellery are shown for styling and are not included.</p></div></div></section>
- <section className="wear-editorial"><div className="wear-editorial-heading"><span className="eyebrow">THE SAME PIECE. A DIFFERENT MOOD.</span><h2>Make it <em>your own.</em></h2><p>With simple trousers, or your favourite layers.<br/>Start with the corset. The rest is you.</p></div><div className="editorial-pair"><figure><div><Photo src="/images/corset/studio-seated.jpg" alt="The green corset styled with white trousers in a relaxed seated portrait" sizes="(max-width:700px) 85vw, 40vw"/></div><figcaption>01 / AN EVERYDAY PERSPECTIVE</figcaption></figure><figure><div><Photo src="/images/corset/portrait-angle.jpg" alt="Close view of the floral corset and shaped neckline" sizes="(max-width:700px) 85vw, 40vw"/></div><figcaption>02 / A CLOSER LOOK</figcaption></figure></div></section>
- <section className="launch-close"><span className="eyebrow">THIS IS WHERE WE BEGIN.</span><h2>One corset.<br/><em>Your next chapter.</em></h2><Link className="btn" href={corsetPath}>Discover the Corset<ArrowUpRight size={17}/></Link><Link className="text-link" href="/contact">A question about the piece?<ArrowRight size={15}/></Link></section>
+ <section className="corset-study" id="the-piece"><div className="study-photo"><Photo src={corsetImages[4]} alt="The green brocade corset with a champagne skirt, photographed on a cobbled street" sizes="(max-width:700px) 88vw, 40vw"/><span>LOOK 01 / EMERALD GRACE</span></div><div className="study-copy"><span className="eyebrow">WHERE IT BEGAN</span><h2>All in the<br/><em>shape & detail.</em></h2><p>A shaped neckline. A pointed hem. Green Banarasi brocade, with a metallic floral finish.</p><p>Structured with boning and minimal stretch, with a side lace tie-up and centre-back zipper closure.</p><Link className="text-link" href={corsetPath}>A closer look<ArrowRight size={17}/></Link><div className="included-note"><span>THE PIECE, EXPLAINED</span><p>The corset is the piece. The skirt and jewellery are shown for styling and are not included.</p></div></div></section>
+ {second&&third&&<section className="wear-editorial"><div className="wear-editorial-heading"><span className="eyebrow">DIFFERENT LOOKS. THE SAME CHAPTER.</span><h2>Make it <em>your own.</em></h2><p>Bright, easy dresses and considered separates.<br/>Start with one look. The rest is you.</p></div><div className="editorial-pair"><figure><Link href={productPath(second)}><div><Photo src={second.images[3]||second.images[0]} alt={`${second.name}, photographed outdoors`} sizes="(max-width:700px) 85vw, 40vw"/></div></Link><figcaption>{second.headline?.toUpperCase()} / A BRIGHTER DAY</figcaption></figure><figure><Link href={productPath(third)}><div><Photo src={third.images[3]||third.images[0]} alt={`${third.name}, photographed outdoors`} sizes="(max-width:700px) 85vw, 40vw"/></div></Link><figcaption>{third.headline?.toUpperCase()} / A CLOSER LOOK</figcaption></figure></div></section>}
+ <ReviewsSection/>
+ <section className="launch-close"><span className="eyebrow">THIS IS WHERE WE BEGIN.</span><h2>{count} looks.<br/><em>Your next chapter.</em></h2><Link className="btn" href="/shop">Explore the collection<ArrowUpRight size={17}/></Link><Link className="text-link" href="/contact">A question about a piece?<ArrowRight size={15}/></Link></section>
  </div>;}
+export function Collection(){
+ const {products}=useStore();
+ const looks=products.filter(p=>!p.archived);
+ return <div className="collection-page"><div className="breadcrumbs"><Link href="/">Home</Link><span>/</span><span>The collection</span></div><div className="outfit-list-heading"><span className="eyebrow">CHAPTER 01 / {looks.length} LOOKS</span><h1>The <em>collection.</em></h1><p>Every look from our first chapter. Pieces marked “Coming soon” open for ordering once their sizes and details are confirmed.</p></div><OutfitGrid products={looks}/></div>;}

@@ -1,6 +1,8 @@
-# wearnextchapter
+# Next Chapter — wearnextchapter.com
 
-A single-product womenswear storefront, admin workspace and CRM built with Next.js, React, TypeScript, NextAuth and Prisma/PostgreSQL. The launch product is **Emerald Grace Structured Strapless Corset Top**. Original brand photography and the supplied logo are included.
+The **Next Chapter** womenswear storefront (website: wearnextchapter.com), admin workspace and CRM built with Next.js, React, TypeScript, NextAuth and Prisma/PostgreSQL. Chapter 01 has four looks: **Emerald Grace Structured Strapless Corset Top** (orderable) plus a sunflower midi dress, a printed top & skirt and a maroon embroidered top (listed as “Coming soon” until their price, sizes, fabric, care, inclusions and size chart are entered in the owner workspace). Original brand photography (see `public/images/*/README.md`) and the supplied logo are included.
+
+The home page hero cycles through the four looks. Each product can have a hero film (`video`, e.g. `/videos/sunflower.mp4` in `public/videos/`); without one, the hero shows the product's first photograph. Catalogue changes are applied to existing stores by the versioned, idempotent `upgradeCatalog` migration in `src/lib/catalog.ts` (version 2 adds the three looks and replaces the retired corset photographs, without changing stock, prices or orders).
 
 ## Current release
 
@@ -80,3 +82,11 @@ npm run build
 `tests/corset-browser-check.mjs` checks the running local site at 360/390/768/1024/1440, loaded images, size guide, XS eligibility, bag totals, bag persistence, guest checkout fields, policies and contact links. It places no orders. Run with the matching Playwright Chromium installed, optionally specifying PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH and QA_BASE_URL.
 
 The legacy commercial fixtures and tests remain independent of merchandising so inventory, coupons and payment verification regressions are still covered. Earlier multi-product browser scripts are retained as historical checks; the corset script is the current storefront suite. Screenshots under artifacts/ are ignored by Git.
+
+### Cashfree payments
+
+Cashfree is preferred for new checkouts when configured; existing Razorpay orders keep their original provider. Set `CASHFREE_CLIENT_ID`, `CASHFREE_CLIENT_SECRET`, and `CASHFREE_ENV` (`sandbox` for testing, `production` for live payments) in Vercel. Set `NEXT_PUBLIC_SITE_URL` and `NEXTAUTH_URL` to the canonical HTTPS domain, then redeploy. Never use `NEXT_PUBLIC_` for payment keys.
+
+Complete Cashfree merchant activation and whitelist the website domain. Register `https://wearnextchapter.com/api/payments/cashfree/webhook` in Cashfree for payment success events. The handler checks the raw-body HMAC signature and independently fetches the order from Cashfree before marking it paid. Browser redirects alone cannot mark an order paid. Amount/currency and order identity are checked; repeated confirmations do not deduct stock again. Hosted checkout redirects back to the private order confirmation page; status refresh and retry are available there.
+
+Test with sandbox keys first: successful, cancelled/failed, and duplicate payment notifications; verify stock decreases only once and only verified payment permits fulfilment. Then switch to approved production credentials and production mode. No live payment has been tested merely by building the app. Refunds remain a manual provider-dashboard operation. Unpaid stock reservations remain until staff cancel the order; no automatic expiry is implemented.
