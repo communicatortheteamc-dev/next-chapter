@@ -1,11 +1,17 @@
 import type {Metadata} from 'next';
+import localFont from 'next/font/local';
 import './globals.css';
 import {readState} from '@/lib/store';
-import {paymentConfigured} from '@/lib/payments';
+import {paymentConfigured,paymentProvider} from '@/lib/payments';
 import {isDemo} from '@/lib/db';
 import {brand,rankedProducts} from '@/lib/catalog';
+import {publicReviews} from '@/lib/reviews';
 import {StoreProvider} from '@/components/store-provider';
 import {Header,Footer} from '@/components/shell';
+// Lettering taken from the logo: a high-contrast serif for display, a clean spaced sans for text.
+// Self-hosted (SIL Open Font License, Latin subset) so builds and visitors never depend on Google.
+const display=localFont({src:[{path:'./fonts/cormorant-garamond.woff2',weight:'300 700',style:'normal'},{path:'./fonts/cormorant-garamond-italic.woff2',weight:'300 700',style:'italic'}],variable:'--font-display',display:'swap'});
+const sans=localFont({src:'./fonts/jost.woff2',weight:'300 600',variable:'--font-sans',display:'swap'});
 export const dynamic='force-dynamic';
-export const metadata:Metadata={metadataBase:new URL(process.env.NEXT_PUBLIC_SITE_URL||'http://localhost:3000'),title:{default:`${brand} — Corsets. Your next chapter.`,template:`%s · ${brand}`},icons:{icon:[{url:'/brand/client-logo.png',type:'image/png'}],shortcut:'/brand/client-logo.png'},openGraph:{title:'wearnextchapter — Emerald Grace',description:'A structured strapless corset in green Banarasi brocade. Discover our first release.',images:[{url:'/images/corset/portrait-close.jpg',width:1066,height:1600,alt:'Emerald Grace Structured Strapless Corset Top'}],type:'website'},description:'Womenswear, beginning with corsets. Explore the first wearnextchapter release: Emerald Grace, a structured strapless corset in green Banarasi brocade.'};
-export default async function RootLayout({children}:{children:React.ReactNode}){const state=await readState();return <html lang="en"><body><a className="skip-link" href="#main">Skip to content</a><StoreProvider catalog={{products:rankedProducts(state),settings:state.settings,collections:state.collections,reviews:state.reviews.filter(r=>r.status==='Published'),demo:isDemo,paymentsAvailable:paymentConfigured()}}><Header/><main id="main">{children}</main><Footer/></StoreProvider></body></html>;}
+export const metadata:Metadata={metadataBase:new URL(process.env.NEXT_PUBLIC_SITE_URL||'http://localhost:3000'),title:{default:`${brand} — Womenswear. Your next chapter.`,template:`%s · ${brand}`},icons:{icon:[{url:'/brand/logo-transparent.png',type:'image/png'}],shortcut:'/brand/logo-transparent.png'},openGraph:{title:`${brand} — Chapter 01`,siteName:brand,description:'New looks from our first chapter, from a green Banarasi brocade corset to a painted sunflower dress.',images:[{url:'/images/corset/01.jpg',width:1334,height:2000,alt:'Emerald Grace green brocade corset'}],type:'website'},description:`Womenswear from ${brand}. Explore Chapter 01: our first looks, beginning with Emerald Grace, a structured strapless corset in green Banarasi brocade.`};
+export default async function RootLayout({children}:{children:React.ReactNode}){const state=await readState();return <html lang="en" className={`${display.variable} ${sans.variable}`}><body><a className="skip-link" href="#main">Skip to content</a><StoreProvider catalog={{products:rankedProducts(state),settings:state.settings,collections:state.collections,reviews:publicReviews(state),demo:isDemo,paymentsAvailable:paymentConfigured(),paymentProvider:paymentProvider()}}><Header/><main id="main">{children}</main><Footer/></StoreProvider></body></html>;}

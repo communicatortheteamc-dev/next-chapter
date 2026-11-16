@@ -3,7 +3,7 @@ import {createContext,useContext,useEffect,useState,type ReactNode} from 'react'
 import {canAddToBag} from '@/lib/launch';
 import {SessionProvider} from 'next-auth/react';
 import type {Product,CartLine,Settings,Collection,Review} from '@/lib/types';
-export type Catalog={products:Product[];settings:Settings;collections:Collection[];reviews:Review[];demo:boolean;paymentsAvailable?:boolean};
+export type Catalog={products:Product[];settings:Settings;collections:Collection[];reviews:Review[];demo:boolean;paymentsAvailable?:boolean;paymentProvider?:'cashfree'|'razorpay'|null};
 type Context=Catalog&{cart:CartLine[];wishlist:string[];add:(id:string,q?:number)=>void;quantity:(id:string,n:number)=>void;wish:(id:string)=>void;cartOpen:boolean;setCartOpen:(v:boolean)=>void;notify:(v:string)=>void;clear:()=>void;ready:boolean};
 const Store=createContext<Context|null>(null);
 export function useStore(){return useContext(Store)!;}
