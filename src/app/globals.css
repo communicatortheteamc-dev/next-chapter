@@ -368,3 +368,34 @@ h1,h2,h3,.outfit-list-heading h1,.outfit-list-heading h2,.outfit-card-meta h3{fo
 }
 @media(prefers-reduced-motion:reduce){.film-tile video{transition:none}.film-tile:hover video{transform:none}}
 .film-label{text-shadow:0 1px 10px #1a0e06cc,0 0 2px #1a0e0699}.film-shade{background:linear-gradient(180deg,#1a0e0600 48%,#1a0e06c4 100%)}
+/* Coming soon page (public domain before launch; see src/lib/coming-soon.ts) */
+.soon-body{background:var(--bg)}
+.soon{min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);background:var(--bg)}
+.soon-copy{display:flex;flex-direction:column;justify-content:center;padding:56px 8% 48px;max-width:720px}
+.soon-logo{width:112px;height:auto;margin:0 0 34px -10px}
+.soon .eyebrow{color:var(--accent-text);font-size:10px}
+.soon h1{font-family:var(--serif);font-size:clamp(56px,7vw,104px);letter-spacing:-2px;line-height:.95;margin:16px 0 22px;color:var(--espresso)}
+.soon h1 em{display:inline;color:var(--accent)}
+.soon-copy>p{font-size:15px;max-width:440px;margin-bottom:34px}
+.soon-form{max-width:480px}
+.soon-field{display:flex;border:1px solid var(--espresso)}
+.soon-field input{flex:1;min-width:0;border:0!important;background:transparent;padding:14px 16px!important}
+.soon-field .btn{gap:14px;flex-shrink:0;border:0}
+.soon-consent{display:flex;gap:10px;align-items:flex-start;font-size:12px;color:var(--muted);margin-top:14px;line-height:1.5}
+.soon-consent input{margin-top:1px}
+.soon-error{color:#9b2c1f;font-size:12px;margin:10px 0 0}
+.soon-done{color:var(--espresso);font-size:15px;border-left:2px solid var(--accent);padding-left:14px;max-width:440px}
+.soon-contact{display:flex;flex-wrap:wrap;gap:12px 26px;margin-top:42px;padding-top:22px;border-top:1px solid var(--line);font-size:12px;max-width:480px}
+.soon-contact a{display:inline-flex;align-items:center;gap:8px;color:var(--espresso)}
+.soon-contact a:hover{color:var(--accent-text)}
+.soon-film{position:relative;overflow:hidden;background:var(--paper)}
+.soon-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media(max-width:820px){
+ .soon{grid-template-columns:1fr;grid-template-rows:auto 56vh}
+ .soon-copy{padding:36px 16px 40px;max-width:none}
+ .soon-logo{width:84px;margin-bottom:22px}
+ .soon h1{font-size:clamp(48px,14vw,72px)}
+ .soon-field{flex-direction:column;border:0}
+ .soon-field input{border:1px solid var(--espresso)!important}
+ .soon-field .btn{justify-content:center;margin-top:10px}
+}

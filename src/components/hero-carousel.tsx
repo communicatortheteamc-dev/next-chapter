@@ -34,7 +34,8 @@ export function OutfitHero({products}:{products:Product[]}){
    <p>{films.length>0?`${films.length} looks, in motion. Choose one to see every photograph, the details and sizing.`:'Our first chapter: looks to make your own.'}</p>
    <div className="film-actions">
     <Link className="btn" href="/shop">Explore the collection<ArrowUpRight size={17}/></Link>
-    {films.length>0&&!reduced&&<button className="film-toggle icon-btn" onClick={()=>setPaused(v=>!v)} aria-label={paused?'Play the films':'Pause the films'} aria-pressed={paused}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>}
+    {/* Pause/play control hidden at the owner's request (November 2026). To restore it, uncomment:
+    {films.length>0&&!reduced&&<button className="film-toggle icon-btn" onClick={()=>setPaused(v=>!v)} aria-label={paused?'Play the films':'Pause the films'} aria-pressed={paused}>{paused?<Play size={16}/>:<Pause size={16}/>}</button>} */}
    </div>
   </div>
  </section>;
