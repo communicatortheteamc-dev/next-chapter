@@ -8,7 +8,7 @@ import {launchReady,launchMissing,productDetails} from '../src/lib/launch';
 import {quote,createOrder} from '../src/lib/commerce';
 import type {State} from '../src/lib/types';
 const address={name:'Test Customer',email:'test@example.com',phone:'9876543210',line1:'12 Example Street',city:'Bengaluru',state:'Karnataka',postcode:'560001'};
-const newIds=['wnc-sunflower-01','wnc-printed-set-01','wnc-maroon-01','wnc-block-print-01','wnc-red-brocade-01','wnc-mint-tunic-01'];
+const newIds=['wnc-sunflower-01','wnc-printed-set-01','wnc-maroon-01','wnc-block-print-01','wnc-red-brocade-01','wnc-mint-tunic-01','wnc-printed-dress-01'];
 // A store as it was before version 2: only the corset, with the first-release photographs.
 function versionOneStore():State{
  const state=initialState();delete state.settings.catalogVersion;
@@ -28,7 +28,7 @@ test('a fresh store lists every look, and only the corset can be ordered',()=>{
 });
 
 test('every catalogue photograph exists in public/',()=>{
- const files=seedProducts.flatMap(p=>p.images);assert.equal(files.length,85);
+ const files=seedProducts.flatMap(p=>p.images);assert.equal(files.length,66);
  for(const src of files)assert.ok(existsSync(path.join(process.cwd(),'public',src)),src);
 });
 
@@ -71,16 +71,34 @@ test('versions 3 to 5 add the later looks to a version 2 store without touching 
  const once=structuredClone(state);upgradeCatalog(state);assert.deepEqual(state,once);
 });
 
-test('version 5 merges the duplicate lilac corset and printed dress into their looks',()=>{
+test('version 5 archives the duplicate lilac corset that has sizes',()=>{
  const state=initialState();state.settings.catalogVersion=4;
- const printed=state.products.find(p=>p.id==='wnc-printed-set-01')!;printed.images=printed.images.slice(0,13);
- state.products.push({...structuredClone(printed),id:'wnc-printed-dress-01',slug:'blue-print-midi-dress',images:['/images/printed-dress/01.jpg']});
+ const printed=state.products.find(p=>p.id==='wnc-printed-set-01')!;
  state.products.push({...structuredClone(printed),id:'wnc-lilac-brocade-01',slug:'lilac-brocade-corset',variants:[{id:'lilac-s',size:'S',color:'Lilac',hex:'#9b8ab8',stock:1,sku:'LILAC-S'}]});
  upgradeCatalog(state);
- assert.equal(state.products.some(p=>p.id==='wnc-printed-dress-01'),false,'an unsold duplicate is removed');
  assert.equal(state.products.find(p=>p.id==='wnc-lilac-brocade-01')?.archived,true,'a duplicate with sizes is archived, not deleted');
- assert.equal(printed.images.length,20);assert.ok(printed.images.includes('/images/printed-dress/07.jpg'));
  const once=structuredClone(state);upgradeCatalog(state);assert.deepEqual(state,once);
+});
+
+test('version 7 separates the printed top & full skirt and drops the duplicate 10th photo',()=>{
+ const state=initialState();state.settings.catalogVersion=6;state.products=state.products.filter(p=>p.id!=='wnc-printed-dress-01');
+ const printed=state.products.find(p=>p.id==='wnc-printed-set-01')!;
+ printed.images=[...Array.from({length:13},(_,i)=>`/images/printed-set/${String(i+1).padStart(2,'0')}.jpg`),...Array.from({length:7},(_,i)=>`/images/printed-dress/0${i+1}.jpg`),'/images/uploads/mine.jpg'];
+ printed.price=350000;
+ upgradeCatalog(state);
+ assert.equal(printed.images.length,13);assert.ok(!printed.images.includes('/images/printed-set/10.jpg'));assert.ok(printed.images.every(src=>!src.includes('printed-dress')));
+ assert.ok(printed.images.includes('/images/uploads/mine.jpg'),'photos the owner added are kept');assert.equal(printed.price,350000);assert.equal(printed.video,'/videos/printed-set.mp4');
+ const dress=state.products.find(p=>p.id==='wnc-printed-dress-01')!;
+ assert.equal(dress.headline,'Ink & Ivory');assert.equal(dress.images.length,7);assert.equal(dress.archived,false);
+ const once=structuredClone(state);upgradeCatalog(state);assert.deepEqual(state,once);
+});
+
+test('version 7 restores a printed look that version 5 archived',()=>{
+ const state=initialState();state.settings.catalogVersion=6;
+ const dress=state.products.find(p=>p.id==='wnc-printed-dress-01')!;dress.archived=true;dress.images=['/images/printed-dress/01.jpg'];
+ upgradeCatalog(state);
+ assert.equal(dress.archived,false);assert.equal(dress.images.length,7);
+ assert.equal(state.products.filter(p=>p.id==='wnc-printed-dress-01').length,1);
 });
 
 test('version 6 adds the hero films without replacing one the owner chose, and the files exist',()=>{
@@ -92,4 +110,20 @@ test('version 6 adds the hero films without replacing one the owner chose, and t
  assert.equal(state.products.find(p=>p.id==='wnc-maroon-01')!.video,'/videos/my-own.mp4');
  assert.equal(state.products.filter(p=>p.video).length,4);
  for(const v of Object.values(heroVideos))for(const f of [v,videoPoster(v)])assert.ok(existsSync(path.join(process.cwd(),'public',f)),f);
+});
+
+test('version 8 removes the photographs the owner dropped, keeping captions aligned and owner uploads',()=>{
+ const state=initialState();state.settings.catalogVersion=7;
+ const all=(dir:string,n:number)=>Array.from({length:n},(_,i)=>`/images/${dir}/${String(i+1).padStart(2,'0')}.jpg`);
+ const corset=state.products.find(p=>p.id==='wnc-corset-01')!,maroon=state.products.find(p=>p.id==='wnc-maroon-01')!;
+ corset.images=all('corset',13);corset.imageAlts=corset.images.map(src=>'alt '+src);
+ maroon.images=[...all('maroon',19),'/images/uploads/mine.jpg'];
+ const order=createOrder(state,{items:[{variantId:'wnc-emerald-s',quantity:1}],address,payment:'razorpay',requestId:randomUUID()});order.items[0].image='/images/corset/05.jpg';
+ upgradeCatalog(state);
+ assert.deepEqual(corset.images,corsetImages);assert.equal(corset.images.length,8);
+ assert.deepEqual(corset.imageAlts,corset.images.map(src=>'alt '+src));
+ assert.equal(maroon.images.length,13);assert.ok(maroon.images.includes('/images/uploads/mine.jpg'));assert.ok(!maroon.images.includes('/images/maroon/18.jpg'));
+ assert.equal(state.products.find(p=>p.id==='wnc-sunflower-01')!.images.length,11);
+ assert.equal(order.items[0].image,corsetImages[0]);
+ const once=structuredClone(state);upgradeCatalog(state);assert.deepEqual(state,once);
 });

@@ -1,6 +1,6 @@
-# Printed tie top & skirt, second styling (matching printed skirt) — supplied photography
+# Ink & Ivory: printed tie top & matching full skirt — supplied photography
 
-These photographs belong to the same product as `../printed-set/`.
+This is its own look (`wnc-printed-dress-01`).
 
 Supplied by the brand in the `yamini` shoot folder (November 2026). Studio photographs are from the supplied JPEGs; outdoor photographs from Canon CR3 raw files. Converted to sRGB JPEG at 2000px on the long edge with camera orientation applied. They are not generated images. Group photographs also show other pieces from the collection.
 

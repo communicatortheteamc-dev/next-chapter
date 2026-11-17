@@ -7,13 +7,10 @@ Supplied by the brand in the `yamini` shoot folder (November 2026). Outdoor phot
 | 01.jpg | 2W6A8145.CR3 |
 | 02.jpg | 2W6A8025.CR3 |
 | 03.jpg | 2W6A8161.CR3 |
-| 04.jpg | 2W6A8206.CR3 |
-| 05.jpg | 2W6A8211.CR3 |
 | 06.jpg | 2W6A8246.CR3 |
 | 07.jpg | 2W6A8046.CR3 |
-| 08.jpg | 2W6A8064.CR3 |
-| 09.jpg | 2W6A8091.CR3 |
 | 10.jpg | 2W6A8106.CR3 |
 | 11.jpg | 2W6A8194.CR3 |
 | 12.jpg | 2W6A8272.CR3 |
-| 13.jpg | img-129.jpg |
+
+Removed at the owner's request (November 2026): 04.jpg, 05.jpg, 08.jpg, 09.jpg, 13.jpg. The remaining files keep their numbers.
