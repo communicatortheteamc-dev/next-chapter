@@ -15,3 +15,5 @@ artifacts/
 *.pem
 *.key
 .vercel/
+.vercel
+.env*

@@ -1,0 +1,22 @@
+import type {HomeSettings,Product} from './types';
+import {featured} from './catalog';
+import {isUploaded,validImage} from './media';
+// What the home page shows, from the owner's choices in Admin → Home page. A choice that no longer
+// fits (an archived look, a look without a film, a removed photo) falls back to the default.
+export type HomeLayout={films:Product[];studyImage:string;editorial:{product:Product;image:string}[]};
+export const MAX_FILMS=4;
+// A chosen photo is kept if it is one of the look's photos or a photo uploaded for this spot.
+const usable=(src:string|undefined,within:Product[])=>!!src&&validImage(src)&&(isUploaded(src)||within.some(p=>p.images.includes(src)));
+const pick=(p:Product,src:string|undefined)=>usable(src,[p])?src!:p.images[0];
+export function homeLayout(products:Product[],home:HomeSettings|undefined):HomeLayout{
+ const looks=products.filter(p=>!p.archived),byId=(id:string)=>looks.find(p=>p.id===id);
+ const chosen=(home?.heroIds||[]).map(byId).filter((p):p is Product=>!!p&&!!p.video);
+ const films=(chosen.length?[...new Set(chosen)]:looks.filter(p=>p.video)).slice(0,MAX_FILMS);
+ const corset=byId('wnc-corset-01')||looks[0];
+ const studyImage=usable(home?.studyImage,looks)?home!.studyImage!:corset?pick(corset,featured.corset):'';
+ const defaults=[{productId:'wnc-sunflower-01',image:featured.sunflower},{productId:'wnc-maroon-01',image:featured.maroon}];
+ const editorial=[0,1].map(i=>{const want=home?.editorial?.[i],d=defaults[i];
+  const p=(want&&byId(want.productId))||byId(d.productId);return p?{product:p,image:pick(p,want&&want.productId===p.id?want.image:d.image)}:null;})
+  .filter((x):x is {product:Product;image:string}=>!!x&&!!x.image);
+ return {films,studyImage,editorial};
+}
