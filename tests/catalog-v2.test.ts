@@ -154,3 +154,11 @@ test('version 10 gives Garnet the edited photographs unless the owner changed th
  const a=fresh();upgradeCatalog(a.st);assert.equal(a.g.images.length,7);assert.equal(a.g.images[0],'/images/red-peplum/04.jpg');assert.ok(a.g.description.includes('back zip'));
  const b=fresh();b.g.images=['/images/red-peplum/03.jpg'];upgradeCatalog(b.st);assert.deepEqual(b.g.images,['/images/red-peplum/03.jpg'],'owner edits kept');
 });
+
+test('version 11 swaps in the retouched Lagoon photograph everywhere',()=>{
+ const st=initialState();st.settings.catalogVersion=10;const l=st.products.find(p=>p.id==='wnc-turquoise-dress-01')!;
+ l.images=['/images/turquoise-dress/06.jpg','/images/turquoise-dress/01.jpg'];st.settings.home={studyImage:'/images/turquoise-dress/06.jpg'};
+ upgradeCatalog(st);
+ assert.deepEqual(l.images,['/images/turquoise-dress/06-retouched.jpg','/images/turquoise-dress/01.jpg']);assert.equal(st.settings.home!.studyImage,'/images/turquoise-dress/06-retouched.jpg');
+ assert.ok(!initialState().products.some(p=>p.images.includes('/images/turquoise-dress/06.jpg')));
+});
