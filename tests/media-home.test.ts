@@ -36,3 +36,10 @@ test('home page follows the owner’s choices and falls back when a choice no lo
  assert.equal(stale.studyImage,'/images/corset/06.jpg','a removed photo falls back');
  assert.equal(stale.editorial[0].product.id,'wnc-sunflower-01');
 });
+
+test('group photographs default to the shoot and follow the owner once saved',()=>{
+ const products=initialState().products;
+ assert.ok(homeLayout(products,undefined).group.includes('/images/group/01.jpg'));
+ assert.deepEqual(homeLayout(products,{groupPhotos:['/images/group/03.jpg',`${blob}/images/team.jpg`,'https://evil.example.com/x.jpg']}).group,['/images/group/03.jpg',`${blob}/images/team.jpg`]);
+ assert.deepEqual(homeLayout(products,{groupPhotos:[]}).group,[],'an emptied list stays empty');
+});

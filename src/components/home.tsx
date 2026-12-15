@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import Image from 'next/image';
 import {ArrowUpRight,ArrowRight} from 'lucide-react';
 import {Photo,OutfitGrid} from './ui';
 import {OutfitHero} from './hero-carousel';
@@ -27,6 +28,7 @@ export function Home(){
  </section>
  <section className="corset-study" id="the-piece"><div className="study-photo">{layout.studyImage&&<Photo src={layout.studyImage} alt="Emerald Grace, the green brocade corset" sizes="(max-width:700px) 88vw, 40vw"/>}<span>LOOK 01 / EMERALD GRACE</span></div><div className="study-copy"><span className="eyebrow">LOOK 01 — EMERALD GRACE</span><h2>Where our story<br/><em>begins.</em></h2><p>A shaped neckline. A pointed hem. Green Banarasi brocade, with a metallic floral finish.</p><p>Structured with boning and minimal stretch, with a side lace tie-up and centre-back zipper closure.</p><Link className="text-link" href={corsetPath}>A closer look<ArrowRight size={17}/></Link><div className="included-note"><span>THE PIECE, EXPLAINED</span><p>The corset is the piece. The skirt and jewellery are shown for styling and are not included.</p></div></div></section>
  {second&&third&&<section className="wear-editorial"><div className="wear-editorial-heading"><span className="eyebrow">DIFFERENT LOOKS. THE SAME CHAPTER.</span><h2>Make it <em>your own.</em></h2><p>Bright, easy dresses and considered separates.<br/>Start with one look. The rest is you.</p></div><div className="editorial-pair">{[second,third].map((e,i)=><figure key={i}><Link href={productPath(e.product)}><div><Photo src={e.image} alt={e.product.headline||e.product.name} sizes="(max-width:700px) 85vw, 40vw"/></div></Link><figcaption>{(e.product.headline||e.product.name).toUpperCase()} / {captions[i]}</figcaption></figure>)}</div></section>}
+ {layout.group.length>0&&<section className="group-gallery" aria-labelledby="group-title"><div className="group-gallery-heading"><span className="eyebrow">TOGETHER</span><h2 id="group-title">Better <em>together.</em></h2><p>Different looks, worn together.</p></div><div className="group-masonry">{layout.group.map((src,i)=><figure key={src}><Image src={src} alt={`Next Chapter looks worn together, photograph ${i+1}`} width={1333} height={2000} sizes="(max-width:700px) 90vw, 700px"/></figure>)}</div></section>}
  <ReviewsSection/>
  <section className="launch-close"><span className="eyebrow">THIS IS WHERE WE BEGIN.</span><h2>{count} looks.<br/><em>Your next chapter.</em></h2><Link className="btn" href="/shop">Explore the collection<ArrowUpRight size={17}/></Link><Link className="text-link" href="/contact">A question about a piece?<ArrowRight size={15}/></Link></section>
  </div>;}
