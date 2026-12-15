@@ -437,3 +437,10 @@ h1,h2,h3,.outfit-list-heading h1,.outfit-list-heading h2,.outfit-card-meta h3{fo
 .hero-slot-preview{width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;margin-top:8px}
 .editorial-slots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}
 @media(max-width:800px){.hero-slots{grid-template-columns:1fr 1fr}.editorial-slots{grid-template-columns:1fr}.media-film{grid-template-columns:1fr}.media-film video{width:140px}}
+/* Home: photographs with more than one person (Admin → Home page → Group photographs) */
+.group-gallery{padding:clamp(56px,8vw,110px) clamp(18px,5vw,72px);border-top:1px solid var(--line)}
+.group-gallery-heading{max-width:1160px;margin:0 auto 35px}.group-gallery-heading p{color:var(--muted);font-size:13px;line-height:1.8}
+.group-masonry{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;max-width:1160px;margin:0 auto;scrollbar-width:thin}
+.group-masonry figure{margin:0;flex:none;scroll-snap-align:start}
+.group-masonry img{display:block;height:min(460px,62vh);width:auto}
+@media(max-width:700px){.group-masonry img{height:auto;width:auto;max-height:min(420px,58vh);max-width:86vw}}

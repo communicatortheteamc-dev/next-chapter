@@ -4,7 +4,7 @@ import {upload} from '@vercel/blob/client';
 import {ArrowLeft,ArrowRight,Star,Trash2,Upload,Film,ImagePlus} from 'lucide-react';
 import {FormMessage} from './ui';
 import {imageTypes,videoTypes,MAX_IMAGE_BYTES,MAX_VIDEO_BYTES,uploadPath,posterFor} from '@/lib/media';
-import {MAX_FILMS,homeLayout} from '@/lib/home';
+import {MAX_FILMS,MAX_GROUP_PHOTOS,homeLayout} from '@/lib/home';
 import type {HomeSettings,Product} from '@/lib/types';
 
 // Files go from the browser straight to Vercel Blob; /api/admin/blob only hands staff a short-lived token.
@@ -36,21 +36,21 @@ function FilePick({label,accept,multiple,disabled,onFiles,icon}:{label:string;ac
 }
 
 // A look's photographs: upload, reorder, choose the cover (first photo) and remove.
-export function PhotoManager({images,onChange}:{images:string[];onChange:(next:string[])=>void}){
+export function PhotoManager({images,onChange,title='Photos',hint='The first photo is the cover on the collection and home page; the second shows on hover.',cover=true}:{images:string[];onChange:(next:string[])=>void;title?:string;hint?:string;cover?:boolean}){
  const {status,busy,run}=useUploader('images');
  const move=(i:number,to:number)=>{if(to<0||to>=images.length)return;const n=[...images];const [x]=n.splice(i,1);n.splice(to,0,x);onChange(n);};
  return <div className="media-block">
-  <div className="media-head"><strong>Photos</strong><span className="muted">The first photo is the cover on the collection and home page; the second shows on hover.</span></div>
+  <div className="media-head"><strong>{title}</strong><span className="muted">{hint}</span></div>
   {images.length===0&&<p className="muted">No photos yet. Upload at least one.</p>}
-  <div className="media-grid">{images.map((src,i)=><figure key={src} className={i===0?'media-item is-cover':'media-item'}>
+  <div className="media-grid">{images.map((src,i)=><figure key={src} className={cover&&i===0?'media-item is-cover':'media-item'}>
    {/* eslint-disable-next-line @next/next/no-img-element */}
    <img src={src} alt={`Photo ${i+1}`} loading="lazy"/>
-   <figcaption>{i===0?<span className="media-badge">Cover</span>:<span className="media-num">{i+1}</span>}
+   <figcaption>{cover&&i===0?<span className="media-badge">Cover</span>:<span className="media-num">{i+1}</span>}
     <span className="media-actions">
      {i>0&&<button type="button" aria-label="Move earlier" onClick={()=>move(i,i-1)}><ArrowLeft size={14}/></button>}
      <button type="button" aria-label="Move later" disabled={i===images.length-1} onClick={()=>move(i,i+1)}><ArrowRight size={14}/></button>
-     {i>0&&<button type="button" aria-label="Make cover" onClick={()=>move(i,0)}><Star size={14}/></button>}
-     <button type="button" aria-label="Remove photo" onClick={()=>{if(confirm('Remove this photo from the look?'))onChange(images.filter((_,j)=>j!==i));}}><Trash2 size={14}/></button>
+     {cover&&i>0&&<button type="button" aria-label="Make cover" onClick={()=>move(i,0)}><Star size={14}/></button>}
+     <button type="button" aria-label="Remove photo" onClick={()=>{if(confirm(cover?'Remove this photo from the look?':'Remove this photo?'))onChange(images.filter((_,j)=>j!==i));}}><Trash2 size={14}/></button>
     </span></figcaption>
   </figure>)}</div>
   <FilePick label={busy?'Uploading…':'Upload photos'} accept={imageTypes.join(',')} multiple disabled={busy} icon={<ImagePlus size={16}/>} onFiles={f=>run(f,urls=>onChange([...images,...urls]))}/>
@@ -95,11 +95,12 @@ export function HomeEditor({products,home,save,busy}:{products:Product[];home?:H
  const [hero,setHero]=useState<string[]>(current.films.map(p=>p.id));
  const [study,setStudy]=useState(current.studyImage);
  const [editorial,setEditorial]=useState(current.editorial.map(e=>({productId:e.product.id,image:e.image})));
+ const [group,setGroup]=useState<string[]>(current.group);
  const withFilm=looks.filter(p=>p.video),name=(p:Product)=>p.headline||p.name;
  const corset=looks.find(p=>p.id==='wnc-corset-01')||looks[0];
  const slots=Array.from({length:MAX_FILMS},(_,i)=>hero[i]||'');
  const setSlot=(i:number,id:string)=>setHero(()=>{const n=[...slots];n[i]=id;return n.filter(Boolean);});
- return <form className="stack-form home-editor" onSubmit={e=>{e.preventDefault();save({heroIds:[...new Set(hero)],studyImage:study||undefined,editorial});}}>
+ return <form className="stack-form home-editor" onSubmit={e=>{e.preventDefault();save({heroIds:[...new Set(hero)],studyImage:study||undefined,editorial,groupPhotos:group});}}>
   <section className="panel"><h3>Hero films</h3>
    <p className="muted">The films at the top of the home page, left to right. Only looks with a film are listed; add or change a look’s film in Products.</p>
    <div className="hero-slots">{slots.map((id,i)=>{const p=looks.find(p=>p.id===id);return <label className="field" key={i}>Film {i+1}
@@ -118,6 +119,10 @@ export function HomeEditor({products,home,save,busy}:{products:Product[];home?:H
      {!e&&<option value="">Choose a look</option>}{looks.map(p=><option key={p.id} value={p.id}>{name(p)}</option>)}</select></label>
     {p&&<PhotoChoice label="Photo" value={e.image} options={p.images} onChange={src=>setEditorial(all=>{const n=[...all];n[i]={...n[i],image:src};return n;})}/>}
    </div>;})}</div>
+  </section>
+  <section className="panel"><h3>Group photographs</h3>
+   <p className="muted">Photos with more than one person appear here, on the home page, and not on a look’s own page. Up to {MAX_GROUP_PHOTOS}.</p>
+   <PhotoManager images={group} onChange={n=>setGroup(n.slice(0,MAX_GROUP_PHOTOS))} title="Together" hint="Shown in this order. Use the arrows to reorder." cover={false}/>
   </section>
   <button className="btn" disabled={busy}>{busy?'Saving…':'Save home page'}</button>
  </form>;

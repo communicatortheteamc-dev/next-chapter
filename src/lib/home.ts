@@ -1,9 +1,10 @@
 import type {HomeSettings,Product} from './types';
-import {featured} from './catalog';
+import {featured,groupPhotos} from './catalog';
 import {isUploaded,validImage} from './media';
 // What the home page shows, from the owner's choices in Admin → Home page. A choice that no longer
 // fits (an archived look, a look without a film, a removed photo) falls back to the default.
-export type HomeLayout={films:Product[];studyImage:string;editorial:{product:Product;image:string}[]};
+export type HomeLayout={films:Product[];studyImage:string;editorial:{product:Product;image:string}[];group:string[]};
+export const MAX_GROUP_PHOTOS=24;
 export const MAX_FILMS=4;
 // A chosen photo is kept if it is one of the look's photos or a photo uploaded for this spot.
 const usable=(src:string|undefined,within:Product[])=>!!src&&validImage(src)&&(isUploaded(src)||within.some(p=>p.images.includes(src)));
@@ -18,5 +19,7 @@ export function homeLayout(products:Product[],home:HomeSettings|undefined):HomeL
  const editorial=[0,1].map(i=>{const want=home?.editorial?.[i],d=defaults[i];
   const p=(want&&byId(want.productId))||byId(d.productId);return p?{product:p,image:pick(p,want&&want.productId===p.id?want.image:d.image)}:null;})
   .filter((x):x is {product:Product;image:string}=>!!x&&!!x.image);
- return {films,studyImage,editorial};
+ // Photographs with more than one person: the owner's list once saved (even if emptied), else the shoot's.
+ const group=(home?.groupPhotos??groupPhotos).filter(src=>validImage(src)).slice(0,MAX_GROUP_PHOTOS);
+ return {films,studyImage,editorial,group};
 }

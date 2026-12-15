@@ -13,7 +13,7 @@ export type Collection = {id:string; name:string; rule:string; productIds:string
 export type Review = {id:string; productId:string; name:string; rating:number; text:string; status:string; createdAt?:string; verified?:boolean};
 // Home page choices made in the admin (Admin → Home page). Anything unset falls back to the defaults.
 export type HomeEditorial = { productId:string; image:string };
-export type HomeSettings = { heroIds?:string[]; studyImage?:string; editorial?:HomeEditorial[] };
+export type HomeSettings = { heroIds?:string[]; studyImage?:string; editorial?:HomeEditorial[]; groupPhotos?:string[] };
 export type Settings = { catalogVersion?:number; home?:HomeSettings; launch?:LaunchDetails; announcement:string; freeShipping:number; shippingFee:number; returnDays:number; cod:boolean; codPostcodes:string[]; bannerTitle:string; bannerText:string; faqs:{q:string;a:string}[]; policies:Record<string,string>; };
 export type Audit = {id:string; actor:string; action:string; createdAt:string};
 export type State = { products:Product[]; orders:Order[]; customers:Customer[]; tickets:Ticket[]; coupons:Coupon[]; collections:Collection[]; reviews:Review[]; settings:Settings; audit:Audit[]; inventory:{id:string;variantId:string;delta:number;reason:string;createdAt:string}[]; webhookIds:string[]; subscribers:string[]; };

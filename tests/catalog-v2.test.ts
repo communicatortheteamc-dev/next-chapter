@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import path from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {initialState,upgradeCatalog,seedProducts,corsetImages,CATALOG_VERSION,rankedProducts,heroVideos,videoPoster} from '../src/lib/catalog';
+import {initialState,upgradeCatalog,seedProducts,corsetImages,CATALOG_VERSION,rankedProducts,heroVideos,videoPoster,groupPhotos} from '../src/lib/catalog';
 import {launchReady,launchMissing,productDetails} from '../src/lib/launch';
 import {quote,createOrder} from '../src/lib/commerce';
 import type {State} from '../src/lib/types';
 const address={name:'Test Customer',email:'test@example.com',phone:'9876543210',line1:'12 Example Street',city:'Bengaluru',state:'Karnataka',postcode:'560001'};
-const newIds=['wnc-sunflower-01','wnc-printed-set-01','wnc-maroon-01','wnc-block-print-01','wnc-red-brocade-01','wnc-mint-tunic-01','wnc-printed-dress-01'];
+const newIds=['wnc-sunflower-01','wnc-printed-set-01','wnc-maroon-01','wnc-block-print-01','wnc-red-brocade-01','wnc-mint-tunic-01','wnc-printed-dress-01','wnc-chocolate-dress-01','wnc-butter-dress-01','wnc-turquoise-dress-01','wnc-red-peplum-01','wnc-navy-peplum-01','wnc-printed-tunic-01','wnc-orange-top-01'];
 // A store as it was before version 2: only the corset, with the first-release photographs.
 function versionOneStore():State{
  const state=initialState();delete state.settings.catalogVersion;
@@ -28,8 +28,8 @@ test('a fresh store lists every look, and only the corset can be ordered',()=>{
 });
 
 test('every catalogue photograph exists in public/',()=>{
- const files=seedProducts.flatMap(p=>p.images);assert.equal(files.length,66);
- for(const src of files)assert.ok(existsSync(path.join(process.cwd(),'public',src)),src);
+ const files=seedProducts.flatMap(p=>p.images);assert.equal(files.length,109);
+ for(const src of [...files,...groupPhotos])assert.ok(existsSync(path.join(process.cwd(),'public',src)),src);
 });
 
 test('version 2 replaces retired corset photos, adds the new looks and keeps stock, prices and orders',()=>{
@@ -126,4 +126,25 @@ test('version 8 removes the photographs the owner dropped, keeping captions alig
  assert.equal(state.products.find(p=>p.id==='wnc-sunflower-01')!.images.length,11);
  assert.equal(order.items[0].image,corsetImages[0]);
  const once=structuredClone(state);upgradeCatalog(state);assert.deepEqual(state,once);
+});
+
+test('looks show at most seven photographs and never a group photograph',()=>{
+ const group=new Set(groupPhotos);
+ for(const p of seedProducts.filter(p=>p.createdAt>='2026-12-01')){assert.ok(p.images.length>=1&&p.images.length<=7,p.id);}
+ for(const p of seedProducts)for(const src of p.images)assert.ok(!group.has(src),`${p.id} shows ${src}`);
+});
+
+test('version 9 adds the December looks and moves the brocade group photos to the home page',()=>{
+ const state=initialState();state.settings.catalogVersion=8;
+ state.products=state.products.filter(p=>!p.createdAt.startsWith('2026-12'));
+ const brocade=state.products.find(p=>p.id==='wnc-red-brocade-01')!;
+ brocade.images=['/images/red-brocade/02.jpg','/images/red-brocade/07.jpg','/images/red-brocade/01.jpg','/images/red-brocade/08.jpg'];
+ brocade.description='Shown in red, with tie shoulder straps and a lace-up back; the lilac colour appears in the group photograph.';
+ brocade.price=250000;
+ upgradeCatalog(state);
+ assert.equal(state.settings.catalogVersion,CATALOG_VERSION);
+ assert.deepEqual(brocade.images,['/images/red-brocade/02.jpg','/images/red-brocade/01.jpg'],'owner order kept, group photos removed');
+ assert.ok(brocade.description.endsWith('also made in lilac.'));assert.equal(brocade.price,250000);
+ for(const id of ['wnc-chocolate-dress-01','wnc-orange-top-01'])assert.equal(state.products.filter(p=>p.id===id).length,1,id);
+ upgradeCatalog(state);assert.equal(state.products.length,initialState().products.length,'runs once');
 });

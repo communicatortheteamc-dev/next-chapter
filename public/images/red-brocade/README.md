@@ -12,3 +12,5 @@ Supplied by the brand in the `yamini` shoot folder (November 2026). Studio photo
 | 06.jpg | img-248.jpg |
 | 07.jpg | img-213.jpg |
 | 08.jpg | img-129.jpg |
+
+07.jpg and 08.jpg show more than one person. Since catalogue version 9 they appear in the home page group photographs, not on this look’s page.
