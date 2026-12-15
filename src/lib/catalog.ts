@@ -4,7 +4,7 @@ import type {Product,State} from './types';
 export const brand='Next Chapter';
 export const money=(n:number)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',minimumFractionDigits:n%100===0?0:2,maximumFractionDigits:2}).format(n/100);
 export const corsetPath='/products/the-green-corset';
-export const CATALOG_VERSION=9;
+export const CATALOG_VERSION=10;
 // Hero films from the November 2026 video shoot (public/videos/, see README there).
 export const heroVideos:Record<string,string>={'wnc-corset-01':'/videos/corset.mp4','wnc-printed-set-01':'/videos/printed-set.mp4','wnc-sunflower-01':'/videos/sunflower.mp4','wnc-maroon-01':'/videos/maroon.mp4'};
 export const videoPoster=(video:string)=>video.replace(/\.mp4$/,'-poster.jpg');
@@ -28,6 +28,9 @@ export const featured={corset:'/images/corset/06.jpg',sunflower:'/images/sunflow
 // Pieces added after the first release carry their own purchase details. Price, sizes,
 // fabric, care and what is included are not yet confirmed, so ordering stays closed until
 // the owner enters them in the workspace.
+// Garnet: the brand's edited photographs (04–09) and the seated shoot photograph (01). Version 10.
+const garnetImages=['04','05','07','08','06','09','01'].map(n=>`/images/red-peplum/${n}.jpg`);
+const garnetV9Images=gallery('red-peplum',3);
 const pending={price:0,taxRate:0,variants:[],included:'',care:'',measurements:[],material:'',fit:'To be confirmed',archived:false,collection:'Chapter 01',createdAt:'2026-11-13T00:00:00.000Z'};
 export const seedProducts:Product[]=[
  {id:'wnc-corset-01',slug:'the-green-corset',name:'Emerald Grace Structured Strapless Corset Top',headline:'Emerald Grace',colour:'Green / metallic floral',category:'Corsets',price:490000,taxRate:0,fit:'Structured, minimal stretch',material:'Green Banarasi brocade',description:'A strapless, structured corset top in green Banarasi brocade. Designed with minimal stretch, boning details, a side lace tie-up and a centre-back zipper closure. Top length: 20 inches (50.8 cm).',images:corsetImages,imageAlts:corsetImageAlts,sizeNote:corsetSizeNote,variants:['XS','S','M','L','XL','XXL'].map(size=>({id:'wnc-emerald-'+size.toLowerCase(),size,color:'Emerald green',hex:'#254d3c',stock:3,sku:'WNC-EMERALD-'+size})),createdAt:'2026-10-27T00:00:00.000Z',archived:false,collection:'Chapter 01'},
@@ -42,7 +45,7 @@ export const seedProducts:Product[]=[
  {...pending,id:'wnc-chocolate-dress-01',slug:'chocolate-high-low-dress',name:'Chocolate High-Low Midi Dress',headline:'Cocoa',colour:'Chocolate brown',category:'Dresses',description:'A sleeveless chocolate-brown midi dress with a square neckline and a small notch, a fitted bodice and a full, high-low flared skirt.',images:gallery('chocolate-dress',7),createdAt:'2026-12-15T00:00:00.000Z'},
  {...pending,id:'wnc-butter-dress-01',slug:'butter-yellow-high-low-dress',name:'Butter Yellow High-Low Midi Dress',headline:'Buttercup',colour:'Butter yellow',category:'Dresses',description:'A sleeveless butter-yellow midi dress with a square neckline and a small notch, a fitted bodice and a full, high-low flared skirt.',images:gallery('butter-dress',7),createdAt:'2026-12-15T00:00:00.000Z'},
  {...pending,id:'wnc-turquoise-dress-01',slug:'turquoise-high-low-dress',name:'Turquoise High-Low Midi Dress',headline:'Lagoon',colour:'Turquoise blue',category:'Dresses',description:'A sleeveless turquoise midi dress with a square neckline and a small notch, a fitted bodice and a full, high-low flared skirt.',images:gallery('turquoise-dress',7),createdAt:'2026-12-15T00:00:00.000Z'},
- {...pending,id:'wnc-red-peplum-01',slug:'red-balloon-sleeve-peplum-top',name:'Red Balloon-Sleeve Peplum Top',headline:'Garnet',colour:'Deep red',category:'Tops',description:'A deep-red top with full balloon sleeves, a round neckline and a pleated peplum with a tie at the waist.',images:gallery('red-peplum',3),createdAt:'2026-12-15T00:00:00.000Z'},
+ {...pending,id:'wnc-red-peplum-01',slug:'red-balloon-sleeve-peplum-top',name:'Red Balloon-Sleeve Peplum Top',headline:'Garnet',colour:'Deep red',category:'Tops',description:'A red checked top with a gathered round neckline, full balloon sleeves with cuffs, a box-pleated peplum, a long tie belt and a back zip.',images:garnetImages,createdAt:'2026-12-15T00:00:00.000Z'},
  {...pending,id:'wnc-navy-peplum-01',slug:'navy-patchwork-peplum-top',name:'Navy Patchwork Peplum Top',headline:'Indigo Patchwork',colour:'Navy / red print',category:'Tops',description:'A navy patchwork-print top with a V-neck collar, three-quarter balloon sleeves and a tiered ruffle peplum, with red floral accents.',images:gallery('navy-peplum',7),createdAt:'2026-12-15T00:00:00.000Z'},
  {...pending,id:'wnc-printed-tunic-01',slug:'printed-asymmetric-tunic',name:'Printed Asymmetric Tunic',headline:'Sand & Rust',colour:'Beige / rust print',category:'Tops',description:'A sleeveless beige tunic with a large rust-red circular print and an asymmetric high-low hem, shown with black trousers.',images:gallery('printed-tunic',7),createdAt:'2026-12-15T00:00:00.000Z'},
  {...pending,id:'wnc-orange-top-01',slug:'orange-silk-button-front-top',name:'Orange Silk Button-Front Top',headline:'Saffron',colour:'Bright orange',category:'Tops',description:'A sleeveless orange silk top with a stand collar, a covered-button front, small woven motifs and a gold-trimmed hem.',images:gallery('orange-top',7),createdAt:'2026-12-15T00:00:00.000Z'},
@@ -109,6 +112,10 @@ export function upgradeCatalog(state:State):State{
    if(brocade.description.endsWith('the lilac colour appears in the group photograph.'))brocade.description=brocade.description.replace('the lilac colour appears in the group photograph.','also made in lilac.');}
   for(const order of state.orders)for(const item of order.items)if(group.has(item.image)){const p=state.products.find(p=>p.variants.some(v=>v.id===item.variantId));item.image=p?.images[0]||corsetImages[0];}
  }
+ // Version 10: Garnet gets the brand's edited photographs, unless the owner already changed its photos.
+ if(from<10){const g=state.products.find(p=>p.id==='wnc-red-peplum-01');
+  if(g&&JSON.stringify(g.images)===JSON.stringify(garnetV9Images)){g.images=[...garnetImages];delete g.imageAlts;}
+  if(g&&g.description==='A deep-red top with full balloon sleeves, a round neckline and a pleated peplum with a tie at the waist.')g.description='A red checked top with a gathered round neckline, full balloon sleeves with cuffs, a box-pleated peplum, a long tie belt and a back zip.';}
  state.settings.catalogVersion=CATALOG_VERSION;
  return state;
 }
