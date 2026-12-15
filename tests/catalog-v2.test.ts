@@ -28,7 +28,7 @@ test('a fresh store lists every look, and only the corset can be ordered',()=>{
 });
 
 test('every catalogue photograph exists in public/',()=>{
- const files=seedProducts.flatMap(p=>p.images);assert.equal(files.length,109);
+ const files=seedProducts.flatMap(p=>p.images);assert.equal(files.length,113);
  for(const src of [...files,...groupPhotos])assert.ok(existsSync(path.join(process.cwd(),'public',src)),src);
 });
 
@@ -147,4 +147,10 @@ test('version 9 adds the December looks and moves the brocade group photos to th
  assert.ok(brocade.description.endsWith('also made in lilac.'));assert.equal(brocade.price,250000);
  for(const id of ['wnc-chocolate-dress-01','wnc-orange-top-01'])assert.equal(state.products.filter(p=>p.id===id).length,1,id);
  upgradeCatalog(state);assert.equal(state.products.length,initialState().products.length,'runs once');
+});
+
+test('version 10 gives Garnet the edited photographs unless the owner changed them',()=>{
+ const fresh=()=>{const st=initialState();st.settings.catalogVersion=9;const g=st.products.find(p=>p.id==='wnc-red-peplum-01')!;g.images=['01','02','03'].map(n=>`/images/red-peplum/${n}.jpg`);g.description='A deep-red top with full balloon sleeves, a round neckline and a pleated peplum with a tie at the waist.';return {st,g};};
+ const a=fresh();upgradeCatalog(a.st);assert.equal(a.g.images.length,7);assert.equal(a.g.images[0],'/images/red-peplum/04.jpg');assert.ok(a.g.description.includes('back zip'));
+ const b=fresh();b.g.images=['/images/red-peplum/03.jpg'];upgradeCatalog(b.st);assert.deepEqual(b.g.images,['/images/red-peplum/03.jpg'],'owner edits kept');
 });
