@@ -4,9 +4,10 @@ import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {ArrowUpRight,Pause,Play} from 'lucide-react';
 import type {Product} from '@/lib/types';
-import {money,productPath,videoPoster} from '@/lib/catalog';
+import {money,productPath} from '@/lib/catalog';
+import {posterFor} from '@/lib/media';
 
-// Home hero: the looks' vertical films side by side (a swipeable row on phones).
+// Home hero: the looks' vertical films side by side, as chosen in Admin → Home page (a swipeable row on phones).
 // Films play muted and looped only while on screen; reduced-motion visitors see the still poster.
 function Film({product:p,index,playing}:{product:Product;index:number;playing:boolean}){
  const ref=useRef<HTMLVideoElement>(null),[onScreen,setOnScreen]=useState(false);
@@ -14,14 +15,13 @@ function Film({product:p,index,playing}:{product:Product;index:number;playing:bo
  useEffect(()=>{const v=ref.current;if(!v)return;if(playing&&onScreen)v.play().catch(()=>{});else v.pause();},[playing,onScreen]);
  const label=p.headline||p.name;
  return <Link href={productPath(p)} className="film-tile" aria-label={`Look ${index+1}: ${label} — ${p.name}`}>
-  <video ref={ref} src={p.video} poster={videoPoster(p.video!)} muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1}/>
+  <video ref={ref} src={p.video} poster={posterFor(p)} muted loop playsInline preload="metadata" aria-hidden="true" tabIndex={-1}/>
   <span className="film-shade" aria-hidden="true"/>
   <span className="film-label" aria-hidden="true"><span className="film-index">LOOK {String(index+1).padStart(2,'0')}</span><span className="film-name">{label}</span><span className="film-meta">{p.price>0?money(p.price):'Coming soon'}<ArrowUpRight size={15}/></span></span>
  </Link>;
 }
 
-export function OutfitHero({products}:{products:Product[]}){
- const films=products.filter(p=>p.video).slice(0,4);
+export function OutfitHero({films}:{films:Product[]}){
  const [paused,setPaused]=useState(false),[reduced,setReduced]=useState(false);
  useEffect(()=>{const m=window.matchMedia('(prefers-reduced-motion: reduce)');const f=()=>setReduced(m.matches);f();m.addEventListener('change',f);return()=>m.removeEventListener('change',f);},[]);
  const playing=!paused&&!reduced;

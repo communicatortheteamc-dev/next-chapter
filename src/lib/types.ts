@@ -1,6 +1,6 @@
 export type Role = 'CUSTOMER' | 'OWNER' | 'MANAGER' | 'SUPPORT';
 export type Variant = { id:string; size:string; color:string; hex:string; stock:number; sku:string };
-export type Product = { id:string; slug:string; name:string; category:string; price:number; taxRate?:number; compareAt?:number; fit:string; material:string; description:string; images:string[]; variants:Variant[]; createdAt:string; archived:boolean; collection:string; sold?:number; headline?:string; colour?:string; included?:string; care?:string; measurements?:Measurement[]; sizeNote?:string; imageAlts?:string[]; video?:string; };
+export type Product = { id:string; slug:string; name:string; category:string; price:number; taxRate?:number; compareAt?:number; fit:string; material:string; description:string; images:string[]; variants:Variant[]; createdAt:string; archived:boolean; collection:string; sold?:number; headline?:string; colour?:string; included?:string; care?:string; measurements?:Measurement[]; sizeNote?:string; imageAlts?:string[]; video?:string; videoPoster?:string; };
 export type Measurement = {size:string;bust:number;waist:number;length:number};
 export type CartLine = { variantId:string; quantity:number };
 export type Address = { name:string; email:string; phone:string; line1:string; city:string; state:string; postcode:string };
@@ -11,7 +11,10 @@ export type Coupon = { id:string; code:string; percent:number; minimum:number; l
 export type Collection = {id:string; name:string; rule:string; productIds:string[]};
 // productId is '' for a review of the brand rather than one look. verified marks a delivered purchase.
 export type Review = {id:string; productId:string; name:string; rating:number; text:string; status:string; createdAt?:string; verified?:boolean};
-export type Settings = { catalogVersion?:number; launch?:LaunchDetails; announcement:string; freeShipping:number; shippingFee:number; returnDays:number; cod:boolean; codPostcodes:string[]; bannerTitle:string; bannerText:string; faqs:{q:string;a:string}[]; policies:Record<string,string>; };
+// Home page choices made in the admin (Admin → Home page). Anything unset falls back to the defaults.
+export type HomeEditorial = { productId:string; image:string };
+export type HomeSettings = { heroIds?:string[]; studyImage?:string; editorial?:HomeEditorial[] };
+export type Settings = { catalogVersion?:number; home?:HomeSettings; launch?:LaunchDetails; announcement:string; freeShipping:number; shippingFee:number; returnDays:number; cod:boolean; codPostcodes:string[]; bannerTitle:string; bannerText:string; faqs:{q:string;a:string}[]; policies:Record<string,string>; };
 export type Audit = {id:string; actor:string; action:string; createdAt:string};
 export type State = { products:Product[]; orders:Order[]; customers:Customer[]; tickets:Ticket[]; coupons:Coupon[]; collections:Collection[]; reviews:Review[]; settings:Settings; audit:Audit[]; inventory:{id:string;variantId:string;delta:number;reason:string;createdAt:string}[]; webhookIds:string[]; subscribers:string[]; };
 
