@@ -336,7 +336,26 @@ h1,h2,h3,.outfit-list-heading h1,.outfit-list-heading h2,.outfit-card-meta h3{fo
 @media(max-width:1100px){.reviews-layout{grid-template-columns:1fr}.reviews-heading{grid-template-columns:1fr}}
 @media(max-width:700px){.reviews-section{padding:52px 16px}.reviews-list{grid-template-columns:1fr}.review-card blockquote{font-size:17px}.review-form{padding:22px 18px}.reviews-heading h2{font-size:36px}.reviews-average{font-size:44px}}
 
-/* Home hero: the looks' vertical films side by side (swipeable on phones), then the brand line. */
+/* Home hero: the brand film, full width, with the headline over it. */
+.brand-hero{position:relative;overflow:hidden;background:#1a0e06;color:#fff;height:clamp(420px,min(56.25vw,calc(100svh - 124px)),980px)}
+.brand-hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.brand-hero-shade{position:absolute;inset:0;background:linear-gradient(90deg,#1a0e06a8 0%,#1a0e0640 38%,#1a0e0600 60%),linear-gradient(180deg,#1a0e0600 55%,#1a0e0699 100%);pointer-events:none}
+.brand-hero-copy{position:absolute;left:5%;bottom:clamp(28px,7%,72px);display:grid;justify-items:start;gap:14px;max-width:560px;text-shadow:0 1px 12px #1a0e06aa}
+.brand-hero-copy .eyebrow{font-size:10px;color:var(--peach)}
+.brand-hero-copy h1{font-family:var(--serif);font-size:clamp(44px,5.4vw,88px);letter-spacing:-1px;line-height:1;margin:0;color:#fff}
+.brand-hero-copy h1 em{color:var(--peach)}
+.brand-hero-copy .btn{margin-top:6px;text-shadow:none}
+@media(max-width:700px){
+ .brand-hero{height:auto;aspect-ratio:auto;display:grid;background:var(--paper);color:var(--espresso)}
+ .brand-hero video{position:relative;inset:auto;aspect-ratio:16/9;height:auto}
+ .brand-hero-shade{display:none}
+ .brand-hero-copy{position:static;padding:22px 16px 26px;text-shadow:none;max-width:none}
+ .brand-hero-copy .eyebrow{color:var(--accent)}
+ .brand-hero-copy h1{font-size:44px;color:var(--espresso)}
+ .brand-hero-copy h1 em{color:var(--accent)}
+}
+
+/* The looks' vertical films side by side (swipeable on phones), then the brand line. */
 .film-hero{background:var(--paper)}
 .film-row{display:grid;grid-template-columns:repeat(var(--films,4),minmax(0,1fr));gap:3px;height:clamp(420px,min(44.4vw,calc(100svh - 250px)),860px);background:#1a0e06}
 .film-row[data-count="3"]{--films:3}.film-row[data-count="2"]{--films:2}.film-row[data-count="1"]{--films:1}
@@ -351,8 +370,8 @@ h1,h2,h3,.outfit-list-heading h1,.outfit-list-heading h2,.outfit-card-meta h3{fo
 .film-meta{display:flex;align-items:center;justify-content:space-between;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#f6e7d4;border-top:1px solid #ffffff40;padding-top:9px;margin-top:6px}
 .film-band{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px 48px;padding:30px 5%;max-width:1600px;margin:auto}
 .film-band .eyebrow{font-size:9px}
-.film-band h1{font-family:var(--serif);font-size:clamp(40px,3.8vw,60px);letter-spacing:-1px;line-height:1;margin:10px 0 0;color:var(--espresso)}
-.film-band h1 em{color:var(--accent)}
+.film-band h2{font-family:var(--serif);font-size:clamp(40px,3.8vw,60px);letter-spacing:-1px;line-height:1;margin:10px 0 0;color:var(--espresso)}
+.film-band h2 em{color:var(--accent)}
 .film-band>p{margin:0;max-width:420px;font-size:13px;justify-self:end;text-align:right}
 .film-actions{display:flex;align-items:center;gap:12px}
 .film-toggle{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--espresso)}
@@ -364,7 +383,7 @@ h1,h2,h3,.outfit-list-heading h1,.outfit-list-heading h2,.outfit-card-meta h3{fo
  .film-name{font-size:24px}
  .film-band{grid-template-columns:1fr;padding:24px 16px 28px;gap:14px}
  .film-band>p{grid-column:auto;grid-row:auto;font-size:12px}
- .film-band h1{font-size:40px}
+ .film-band h2{font-size:40px}
 }
 @media(prefers-reduced-motion:reduce){.film-tile video{transition:none}.film-tile:hover video{transform:none}}
 .film-label{text-shadow:0 1px 10px #1a0e06cc,0 0 2px #1a0e0699}.film-shade{background:linear-gradient(180deg,#1a0e0600 48%,#1a0e06c4 100%)}
