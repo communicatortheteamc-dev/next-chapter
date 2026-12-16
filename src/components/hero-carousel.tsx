@@ -7,8 +7,31 @@ import type {Product} from '@/lib/types';
 import {money,productPath} from '@/lib/catalog';
 import {posterFor} from '@/lib/media';
 
-// Home hero: the looks' vertical films side by side, as chosen in Admin → Home page (a swipeable row on phones).
+// Home page films. BrandFilm is the hero: the brand's landscape film, full width (the lighter 720p file on phones).
+// OutfitHero follows it: the looks' vertical films side by side, as chosen in Admin → Home page (a swipeable row on phones).
 // Films play muted and looped only while on screen; reduced-motion visitors see the still poster.
+function useReducedMotion(){
+ const [reduced,setReduced]=useState(false);
+ useEffect(()=>{const m=window.matchMedia('(prefers-reduced-motion: reduce)');const f=()=>setReduced(m.matches);f();m.addEventListener('change',f);return()=>m.removeEventListener('change',f);},[]);
+ return reduced;
+}
+export function BrandFilm(){
+ const ref=useRef<HTMLVideoElement>(null),reduced=useReducedMotion(),[src,setSrc]=useState<string>();
+ // Chosen after mount, so a phone never downloads the full-size file.
+ useEffect(()=>{setSrc(window.matchMedia('(max-width:900px)').matches?'/videos/brand-film-720.mp4':'/videos/brand-film.mp4');},[]);
+ const [onScreen,setOnScreen]=useState(true);
+ useEffect(()=>{const v=ref.current;if(!v)return;const io=new IntersectionObserver(([e])=>setOnScreen(e.isIntersecting),{threshold:.2});io.observe(v);return()=>io.disconnect();},[]);
+ useEffect(()=>{const v=ref.current;if(!v||!src)return;if(onScreen&&!reduced)v.play().catch(()=>{});else v.pause();},[src,onScreen,reduced]);
+ return <section className="brand-hero" aria-labelledby="hero-title">
+  <video ref={ref} src={reduced?undefined:src} poster="/videos/brand-film-poster.jpg" muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1}/>
+  <span className="brand-hero-shade" aria-hidden="true"/>
+  <div className="brand-hero-copy">
+   <span className="eyebrow">NEXT CHAPTER — CHAPTER 01</span>
+   <h1 id="hero-title">Wear your <em>story.</em></h1>
+   <Link className="btn" href="/shop">Explore the collection<ArrowUpRight size={17}/></Link>
+  </div>
+ </section>;
+}
 function Film({product:p,index,playing}:{product:Product;index:number;playing:boolean}){
  const ref=useRef<HTMLVideoElement>(null),[onScreen,setOnScreen]=useState(false);
  useEffect(()=>{const v=ref.current;if(!v)return;const io=new IntersectionObserver(([e])=>setOnScreen(e.isIntersecting),{threshold:.35});io.observe(v);return()=>io.disconnect();},[]);
@@ -22,15 +45,14 @@ function Film({product:p,index,playing}:{product:Product;index:number;playing:bo
 }
 
 export function OutfitHero({films}:{films:Product[]}){
- const [paused,setPaused]=useState(false),[reduced,setReduced]=useState(false);
- useEffect(()=>{const m=window.matchMedia('(prefers-reduced-motion: reduce)');const f=()=>setReduced(m.matches);f();m.addEventListener('change',f);return()=>m.removeEventListener('change',f);},[]);
+ const [paused,setPaused]=useState(false),reduced=useReducedMotion();
  const playing=!paused&&!reduced;
- return <section className="film-hero" aria-labelledby="hero-title">
+ return <section className="film-hero" aria-labelledby="films-title">
   {films.length>0&&<div className="film-row" data-count={films.length}>
    {films.map((p,i)=><Film key={p.id} product={p} index={i} playing={playing}/>)}
   </div>}
   <div className="film-band">
-   <div><span className="eyebrow">NEXT CHAPTER — CHAPTER 01</span><h1 id="hero-title">Wear your <em>story.</em></h1></div>
+   <div><span className="eyebrow">CHAPTER 01 — IN MOTION</span><h2 id="films-title">See it <em>move.</em></h2></div>
    <p>{films.length>0?`${films.length} looks, in motion. Choose one to see every photograph, the details and sizing.`:'Our first chapter: looks to make your own.'}</p>
    <div className="film-actions">
     <Link className="btn" href="/shop">Explore the collection<ArrowUpRight size={17}/></Link>

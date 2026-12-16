@@ -3,7 +3,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import {ArrowUpRight,ArrowRight} from 'lucide-react';
 import {Photo,OutfitGrid} from './ui';
-import {OutfitHero} from './hero-carousel';
+import {BrandFilm,OutfitHero} from './hero-carousel';
 import {useStore} from './store-provider';
 import {ReviewsSection} from './reviews';
 import {corsetPath,productPath} from '@/lib/catalog';
@@ -19,6 +19,7 @@ export function Home(){
  const [second,third]=layout.editorial;
  const captions=['A BRIGHTER DAY','A CLOSER LOOK'];
  return <div className="boutique-home">
+ <BrandFilm/>
  <OutfitHero films={layout.films}/>
  <div className="launch-line"><span>Next Chapter</span><span>CHAPTER 01 — {looks.length} LOOKS</span><ArrowUpRight size={16}/></div>
  <section className="outfit-list" id="looks" aria-labelledby="looks-title">
