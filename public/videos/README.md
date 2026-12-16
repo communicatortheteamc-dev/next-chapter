@@ -9,12 +9,12 @@ Supplied by the brand in the `yamini shoot videos` folder (November 2026): verti
 | sunflower.mp4 | IMG_1603.MOV | Sunflower dress |
 | maroon.mp4 | IMG_1604.MOV | Maroon embroidered top |
 
-## Brand film (home page hero)
+## Home page film (hero)
 
-Supplied by the brand as `WhatsApp Video 2026-12-16 at 10.43.25 AM.mp4` (1920×1080, 17 s). Converted for the web to H.264 MP4 with the sound removed (the hero plays muted), fast start:
+Supplied by the brand as `Home screen - Next Chapter.mp4` (1920×1080, 23 s), replacing the earlier WhatsApp brand film. Converted for the web to H.264 MP4 with the sound removed (the hero plays muted), fast start. The edit is kept as supplied, including its letterboxed opening and fade to black.
 
 | File | Use |
 | --- | --- |
-| brand-film.mp4 | 1920×1080, about 3.2 Mbit/s, for larger screens |
-| brand-film-720.mp4 | 1280×720, about 1.4 Mbit/s, for phones and tablets |
-| brand-film-poster.jpg | the opening frame, shown while it loads and to visitors who prefer reduced motion |
+| home-film.mp4 | 1920×1080, about 3.2 Mbit/s, for larger screens |
+| home-film-720.mp4 | 1280×720, about 1.4 Mbit/s, for phones and tablets |
+| home-film-poster.jpg | a frame from the opening seconds, shown while it loads and to visitors who prefer reduced motion |
