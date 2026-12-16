@@ -18,12 +18,12 @@ function useReducedMotion(){
 export function BrandFilm(){
  const ref=useRef<HTMLVideoElement>(null),reduced=useReducedMotion(),[src,setSrc]=useState<string>();
  // Chosen after mount, so a phone never downloads the full-size file.
- useEffect(()=>{setSrc(window.matchMedia('(max-width:900px)').matches?'/videos/brand-film-720.mp4':'/videos/brand-film.mp4');},[]);
+ useEffect(()=>{setSrc(window.matchMedia('(max-width:900px)').matches?'/videos/home-film-720.mp4':'/videos/home-film.mp4');},[]);
  const [onScreen,setOnScreen]=useState(true);
  useEffect(()=>{const v=ref.current;if(!v)return;const io=new IntersectionObserver(([e])=>setOnScreen(e.isIntersecting),{threshold:.2});io.observe(v);return()=>io.disconnect();},[]);
  useEffect(()=>{const v=ref.current;if(!v||!src)return;if(onScreen&&!reduced)v.play().catch(()=>{});else v.pause();},[src,onScreen,reduced]);
  return <section className="brand-hero" aria-labelledby="hero-title">
-  <video ref={ref} src={reduced?undefined:src} poster="/videos/brand-film-poster.jpg" muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1}/>
+  <video ref={ref} src={reduced?undefined:src} poster="/videos/home-film-poster.jpg" muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1}/>
   <span className="brand-hero-shade" aria-hidden="true"/>
   <div className="brand-hero-copy">
    <span className="eyebrow">NEXT CHAPTER — CHAPTER 01</span>
