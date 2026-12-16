@@ -6,8 +6,10 @@ import {ArrowUpRight,Pause,Play} from 'lucide-react';
 import type {Product} from '@/lib/types';
 import {money,productPath} from '@/lib/catalog';
 import {posterFor} from '@/lib/media';
+import type {BrandFilm as BrandFilmType} from '@/lib/home';
 
-// Home page films. BrandFilm is the hero: the brand's landscape film, full width (the lighter 720p file on phones).
+// Home page films. BrandFilm is the hero: the brand's landscape film, full width, as set in Admin → Home page
+// (the lighter 720p file on phones, when the film has one).
 // OutfitHero follows it: the looks' vertical films side by side, as chosen in Admin → Home page (a swipeable row on phones).
 // Films play muted and looped only while on screen; reduced-motion visitors see the still poster.
 function useReducedMotion(){
@@ -15,15 +17,15 @@ function useReducedMotion(){
  useEffect(()=>{const m=window.matchMedia('(prefers-reduced-motion: reduce)');const f=()=>setReduced(m.matches);f();m.addEventListener('change',f);return()=>m.removeEventListener('change',f);},[]);
  return reduced;
 }
-export function BrandFilm(){
+export function BrandFilm({film}:{film:BrandFilmType}){
  const ref=useRef<HTMLVideoElement>(null),reduced=useReducedMotion(),[src,setSrc]=useState<string>();
  // Chosen after mount, so a phone never downloads the full-size file.
- useEffect(()=>{setSrc(window.matchMedia('(max-width:900px)').matches?'/videos/home-film-720.mp4':'/videos/home-film.mp4');},[]);
+ useEffect(()=>{setSrc(film.mobile&&window.matchMedia('(max-width:900px)').matches?film.mobile:film.video);},[film.video,film.mobile]);
  const [onScreen,setOnScreen]=useState(true);
  useEffect(()=>{const v=ref.current;if(!v)return;const io=new IntersectionObserver(([e])=>setOnScreen(e.isIntersecting),{threshold:.2});io.observe(v);return()=>io.disconnect();},[]);
  useEffect(()=>{const v=ref.current;if(!v||!src)return;if(onScreen&&!reduced)v.play().catch(()=>{});else v.pause();},[src,onScreen,reduced]);
  return <section className="brand-hero" aria-labelledby="hero-title">
-  <video ref={ref} src={reduced?undefined:src} poster="/videos/home-film-poster.jpg" muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1}/>
+  <video ref={ref} src={reduced?undefined:src} poster={film.poster} muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1}/>
   <span className="brand-hero-shade" aria-hidden="true"/>
   <div className="brand-hero-copy">
    <span className="eyebrow">NEXT CHAPTER — CHAPTER 01</span>
