@@ -19,7 +19,7 @@ export function Home(){
  const [second,third]=layout.editorial;
  const captions=['A BRIGHTER DAY','A CLOSER LOOK'];
  return <div className="boutique-home">
- <BrandFilm/>
+ <BrandFilm film={layout.brandFilm}/>
  <OutfitHero films={layout.films}/>
  <div className="launch-line"><span>Next Chapter</span><span>CHAPTER 01 — {looks.length} LOOKS</span><ArrowUpRight size={16}/></div>
  <section className="outfit-list" id="looks" aria-labelledby="looks-title">

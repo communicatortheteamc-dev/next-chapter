@@ -43,3 +43,14 @@ test('group photographs default to the shoot and follow the owner once saved',()
  assert.deepEqual(homeLayout(products,{groupPhotos:['/images/group/03.jpg',`${blob}/images/team.jpg`,'https://evil.example.com/x.jpg']}).group,['/images/group/03.jpg',`${blob}/images/team.jpg`]);
  assert.deepEqual(homeLayout(products,{groupPhotos:[]}).group,[],'an emptied list stays empty');
 });
+
+test('home page film: the original by default, an uploaded film once chosen, the original again if it is unusable',()=>{
+ const products=initialState().products;
+ const plain=homeLayout(products,undefined).brandFilm;
+ assert.deepEqual(plain,{video:'/videos/home-film.mp4',mobile:'/videos/home-film-720.mp4',poster:'/videos/home-film-poster.jpg'});
+ const mine=homeLayout(products,{brandFilm:{video:`${blob}/videos/spring-Ab1.mp4`,poster:`${blob}/images/still.jpg`}}).brandFilm;
+ assert.deepEqual(mine,{video:`${blob}/videos/spring-Ab1.mp4`,poster:`${blob}/images/still.jpg`},'an uploaded film has no phone version');
+ assert.equal(homeLayout(products,{brandFilm:{video:`${blob}/videos/spring-Ab1.mp4`}}).brandFilm.poster,undefined);
+ assert.deepEqual(homeLayout(products,{brandFilm:{video:'https://evil.example.com/a.mp4'}}).brandFilm,plain);
+ assert.deepEqual(homeLayout(products,{brandFilm:{video:`${blob}/videos/a.mp4`,poster:'https://evil.example.com/p.jpg'}}).brandFilm.poster,undefined);
+});

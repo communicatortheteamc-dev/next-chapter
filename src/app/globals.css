@@ -449,13 +449,14 @@ h1,h2,h3,.outfit-list-heading h1,.outfit-list-heading h2,.outfit-card-meta h3{fo
 .media-pick{justify-content:center;gap:10px;justify-self:start}
 .media-film{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:start}
 .media-film video{width:150px;aspect-ratio:9/16;object-fit:cover;background:#000}
+.media-film--wide{grid-template-columns:minmax(0,360px) 1fr}.media-film--wide video{width:100%;aspect-ratio:16/9}
 .media-film-actions{display:grid;gap:10px;align-content:start}
 .media-film-actions .text-link{display:inline-flex;align-items:center;gap:6px;justify-self:start}
 .home-editor{display:grid;gap:22px;max-width:980px}.home-editor h3{margin-bottom:6px}
 .hero-slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:12px}
 .hero-slot-preview{width:100%;aspect-ratio:9/16;object-fit:cover;background:#000;margin-top:8px}
 .editorial-slots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:12px}
-@media(max-width:800px){.hero-slots{grid-template-columns:1fr 1fr}.editorial-slots{grid-template-columns:1fr}.media-film{grid-template-columns:1fr}.media-film video{width:140px}}
+@media(max-width:800px){.hero-slots{grid-template-columns:1fr 1fr}.editorial-slots{grid-template-columns:1fr}.media-film{grid-template-columns:1fr}.media-film video{width:140px}.media-film--wide video{width:100%}}
 /* Home: photographs with more than one person (Admin → Home page → Group photographs) */
 .group-gallery{padding:clamp(56px,8vw,110px) clamp(18px,5vw,72px);border-top:1px solid var(--line)}
 .group-gallery-heading{max-width:1160px;margin:0 auto 35px}.group-gallery-heading p{color:var(--muted);font-size:13px;line-height:1.8}

@@ -4,8 +4,8 @@ import {upload} from '@vercel/blob/client';
 import {ArrowLeft,ArrowRight,Star,Trash2,Upload,Film,ImagePlus} from 'lucide-react';
 import {FormMessage} from './ui';
 import {imageTypes,videoTypes,MAX_IMAGE_BYTES,MAX_VIDEO_BYTES,uploadPath,posterFor} from '@/lib/media';
-import {MAX_FILMS,MAX_GROUP_PHOTOS,homeLayout} from '@/lib/home';
-import type {HomeSettings,Product} from '@/lib/types';
+import {MAX_FILMS,MAX_GROUP_PHOTOS,defaultBrandFilm,homeLayout} from '@/lib/home';
+import type {HomeFilm,HomeSettings,Product} from '@/lib/types';
 
 // Files go from the browser straight to Vercel Blob; /api/admin/blob only hands staff a short-lived token.
 async function send(file:File,kind:'images'|'videos',progress:(pct:number)=>void){
@@ -59,16 +59,18 @@ export function PhotoManager({images,onChange,title='Photos',hint='The first pho
 }
 
 // A look's film (plays in the home hero when chosen there) and an optional still shown before it plays.
-export function FilmManager({video,poster,onChange}:{video?:string;poster?:string;onChange:(v:{video?:string;videoPoster?:string})=>void}){
+// `landscape`: the home page film (16:9) rather than a look's vertical film. `reset`: offered instead of removing it.
+export function FilmManager({video,poster,onChange,title='Film',hint='A vertical phone video (9:16) works best. Short clips, under 60 seconds, load fastest.',landscape=false,stills=true,reset}:{video?:string;poster?:string;onChange:(v:{video?:string;videoPoster?:string})=>void;title?:string;hint?:string;landscape?:boolean;stills?:boolean;reset?:{label:string;confirm:string;run:()=>void}}){
  const film=useUploader('videos'),still=useUploader('images');
  const shownPoster=posterFor({video,videoPoster:poster});
  return <div className="media-block">
-  <div className="media-head"><strong>Film</strong><span className="muted">A vertical phone video (9:16) works best. Short clips, under 60 seconds, load fastest.</span></div>
-  {video?<div className="media-film"><video src={video} poster={shownPoster} controls muted playsInline preload="metadata"/>
+  <div className="media-head"><strong>{title}</strong><span className="muted">{hint}</span></div>
+  {video?<div className={landscape?'media-film media-film--wide':'media-film'}><video src={video} poster={shownPoster} controls muted playsInline preload="metadata"/>
    <div className="media-film-actions">
     <FilePick label={film.busy?'Uploading…':'Replace film'} accept={videoTypes.join(',')} disabled={film.busy} icon={<Upload size={16}/>} onFiles={f=>film.run(f.slice(0,1),([url])=>onChange({video:url,videoPoster:undefined}))}/>
-    <FilePick label={still.busy?'Uploading…':(poster?'Replace still':'Add a still (optional)')} accept={imageTypes.join(',')} disabled={still.busy} icon={<ImagePlus size={16}/>} onFiles={f=>still.run(f.slice(0,1),([url])=>onChange({video,videoPoster:url}))}/>
-    <button type="button" className="text-link" onClick={()=>{if(confirm('Remove the film from this look? It will also leave the home hero.'))onChange({video:undefined,videoPoster:undefined});}}><Trash2 size={14}/>Remove film</button>
+    {stills&&<FilePick label={still.busy?'Uploading…':(poster?'Replace still':'Add a still (optional)')} accept={imageTypes.join(',')} disabled={still.busy} icon={<ImagePlus size={16}/>} onFiles={f=>still.run(f.slice(0,1),([url])=>onChange({video,videoPoster:url}))}/>}
+    {reset?(reset.label&&<button type="button" className="text-link" onClick={()=>{if(confirm(reset.confirm))reset.run();}}><Trash2 size={14}/>{reset.label}</button>)
+     :<button type="button" className="text-link" onClick={()=>{if(confirm('Remove the film from this look? It will also leave the home page films.'))onChange({video:undefined,videoPoster:undefined});}}><Trash2 size={14}/>Remove film</button>}
    </div></div>
   :<FilePick label={film.busy?'Uploading…':'Upload a film'} accept={videoTypes.join(',')} disabled={film.busy} icon={<Film size={16}/>} onFiles={f=>film.run(f.slice(0,1),([url])=>onChange({video:url,videoPoster:undefined}))}/>}
   <FormMessage message={film.status||still.status}/>
@@ -89,9 +91,10 @@ function PhotoChoice({label,value,options,onChange}:{label:string;value:string;o
  </div>;
 }
 
-// Admin → Home page: the hero films and the featured photographs.
+// Admin → Home page: the film at the top, the looks' films and the featured photographs.
 export function HomeEditor({products,home,save,busy}:{products:Product[];home?:HomeSettings;save:(h:HomeSettings)=>void;busy:boolean}){
  const looks=products.filter(p=>!p.archived),current=homeLayout(products,home);
+ const [brand,setBrand]=useState<HomeFilm|undefined>(home?.brandFilm&&current.brandFilm!==defaultBrandFilm?{video:current.brandFilm.video,poster:current.brandFilm.poster}:undefined);
  const [hero,setHero]=useState<string[]>(current.films.map(p=>p.id));
  const [study,setStudy]=useState(current.studyImage);
  const [editorial,setEditorial]=useState(current.editorial.map(e=>({productId:e.product.id,image:e.image})));
@@ -100,9 +103,16 @@ export function HomeEditor({products,home,save,busy}:{products:Product[];home?:H
  const corset=looks.find(p=>p.id==='wnc-corset-01')||looks[0];
  const slots=Array.from({length:MAX_FILMS},(_,i)=>hero[i]||'');
  const setSlot=(i:number,id:string)=>setHero(()=>{const n=[...slots];n[i]=id;return n.filter(Boolean);});
- return <form className="stack-form home-editor" onSubmit={e=>{e.preventDefault();save({heroIds:[...new Set(hero)],studyImage:study||undefined,editorial,groupPhotos:group});}}>
-  <section className="panel"><h3>Hero films</h3>
-   <p className="muted">The films at the top of the home page, left to right. Only looks with a film are listed; add or change a look’s film in Products.</p>
+ return <form className="stack-form home-editor" onSubmit={e=>{e.preventDefault();save({brandFilm:brand,heroIds:[...new Set(hero)],studyImage:study||undefined,editorial,groupPhotos:group});}}>
+  <section className="panel"><h3>Home page film</h3>
+   <p className="muted">The film across the top of the home page, under “Wear your story.” It plays on a loop without sound.{brand?'':' The original Next Chapter film is showing.'}</p>
+   <FilmManager title={brand?'Your film':'Original film'} hint="A landscape video (16:9) works best. Keep it short and under about 25 MB, so it starts quickly on phones." landscape stills={!!brand}
+    video={brand?.video??defaultBrandFilm.video} poster={brand?brand.poster:defaultBrandFilm.poster}
+    onChange={v=>setBrand(v.video&&v.video!==defaultBrandFilm.video?{video:v.video,poster:v.videoPoster}:undefined)}
+    reset={{label:brand?'Use the original film':'',confirm:'Go back to the original Next Chapter film? Your uploaded film stays in storage but will no longer show.',run:()=>setBrand(undefined)}}/>
+  </section>
+  <section className="panel"><h3>Look films</h3>
+   <p className="muted">The looks’ films in the section below it, left to right. Only looks with a film are listed; add or change a look’s film in Products.</p>
    <div className="hero-slots">{slots.map((id,i)=>{const p=looks.find(p=>p.id===id);return <label className="field" key={i}>Film {i+1}
     <select value={id} onChange={e=>setSlot(i,e.target.value)}><option value="">— None —</option>{withFilm.map(p=><option key={p.id} value={p.id} disabled={slots.includes(p.id)&&p.id!==id}>{name(p)}</option>)}</select>
     {p?.video&&<video src={p.video} poster={posterFor(p)} muted playsInline preload="metadata" className="hero-slot-preview"/>}
